@@ -1195,7 +1195,15 @@ class Component extends DCLogic {
       statusColor: this.state.formStatus === 'error' ? '#ff6b6b' : accent,
       statusOpacity: this.state.formStatus ? 1 : 0
     };
-    const PAL = {'Aberdeen':'#12343b','Standard Life':'#1f2d4d','Black Professionals Scotland':'#3a1f4d','University of Edinburgh':'#123a2e','Biji\u2019s Kitchen':'#4d2a1f','Wellness Thai Massage':'#1f4d47','Lancaster University':'#3d1f2a','Chartered Banker':'#1f3a4d','Newcastle University':'#2a2a30','Broxap':'#2e3a1f','RBS':'#3a2e1f','De Beers Group':'#2a3140','Velux':'#123a4d'};
+    const PAL = {'Aberdeen':'#12343b','Standard Life':'#1f2d4d','Black Professionals Scotland':'#3a1f4d','University of Edinburgh':'#123a2e','Biji\u2019s Kitchen':'#4d2a1f','Wellness Thai Massage':'#1f4d47','Lancaster University':'#3d1f2a','Chartered Banker':'#1f3a4d','Newcastle University':'#2a2a30','Broxap':'#2e3a1f','RBS':'#3a2e1f','De Beers Group':'#2a3140','Velux':'#123a4d','Hanuman Thai Boxing Gym':'#3a1414','East Coast Customs':'#1a2e30','Urchana Moudgil':'#2e2440','Zed Autos':'#2a1416','Northhaus':'#123a40'};
+    const NEW = [
+      ['Hanuman Thai Boxing Gym','Website Pitch','Web',false,'Responsive website design for Hanuman Thai Boxing Gym, Leith, Edinburgh, shown on desktop, laptop, tablet and mobile'],
+      ['East Coast Customs','Car Wrapping Website Pitch','Web',false,'Responsive website design for East Coast Customs car wrapping specialists, Edinburgh, shown on desktop, laptop, tablet and mobile'],
+      ['Urchana Moudgil','Freelance FD Website Pitch','Web',false,'Responsive website design for Urchana Moudgil, interim finance director, shown on desktop, laptop, tablet and mobile'],
+      ['Zed Autos','Independent Garage Website Pitch','Web',false,'Responsive website design for Zed Autos independent garage, Leith, Edinburgh, shown on desktop, laptop, tablet and mobile'],
+      ['Northhaus','Coach Corner PT Tool','Digital Product',false,'Coach Corner personal trainer dashboard by Northhaus, showing client, schedule and injury-logging screens'],
+      ['Northhaus','Animated Social Ad 1600x900px','Social',true,'Northhaus Coach Corner animated social ad, 1600x900px, playing on a laptop screen']
+    ];
     const RAW = [
       ['Aberdeen','Pulse - Logo & Digital Screens','Branding',false],
       ['Aberdeen','Climate Transition Plan','Report',false],
@@ -1226,21 +1234,26 @@ class Component extends DCLogic {
       ['De Beers Group','Element Six Publication','Web',false],
       ['Velux','Online Product Brochure','Web',false]
     ];
-    const SUPPLIED = 28;
-    const VIDEOS = {7:'uploads/STA0225438172-001_INV_end of tax year social assets_social assets_V1.4_NEW LOGO.mp4', 8:'uploads/STA0125241674-001_Lunar New Year_OPT 3_v2.mp4'};
-    const ITEMS = RAW.map((r,i)=>{ const num=String(i+1).padStart(2,'0'); return {idx:i,client:r[0],title:r[1],tag:r[2],video:!!r[3],videoSrc:VIDEOS[i]||null,tint:PAL[r[0]]||'#1a2530',num:num,img:i<SUPPLIED?('uploads/opt/'+num+'-1200.webp'):null,srcSet:i<SUPPLIED?('uploads/opt/'+num+'-1200.webp 1200w, uploads/opt/'+num+'-2000.webp 2000w'):null,thumb:i<SUPPLIED?('uploads/opt/'+num+'-thumb.webp'):null,alt:r[1]+' - '+r[0]}; });
+    const NN = NEW.length;
+    RAW.unshift(...NEW);
+    const SUPPLIED = RAW.length;
+    const base=(i)=>i<NN?('nh-'+String(i+1).padStart(2,'0')):String(i-NN+1).padStart(2,'0');
+    const SCR_DEF={l:'29.4%',t:'10.5%',w:'62.7%',h:'49.4%'};
+    const SCRS = {5:{l:'35.348%',t:'32.984%',w:'37.999%',h:'40.323%'}};
+    const VIDEOS = {5:'uploads/coach-corner-1440x1080.mp4', 13:'uploads/STA0225438172-001_INV_end of tax year social assets_social assets_V1.4_NEW LOGO.mp4', 14:'uploads/STA0125241674-001_Lunar New Year_OPT 3_v2.mp4'};
+    const ITEMS = RAW.map((r,i)=>{ const num=String(i+1).padStart(2,'0'); return {idx:i,client:r[0],title:r[1],tag:r[2],video:!!r[3],videoSrc:VIDEOS[i]||null,tint:PAL[r[0]]||'#1a2530',num:num,img:i<SUPPLIED?('uploads/opt/'+base(i)+'-1200.webp'):null,srcSet:i<SUPPLIED?('uploads/opt/'+base(i)+'-1200.webp 1200w, uploads/opt/'+base(i)+'-2000.webp 2000w'):null,thumb:i<SUPPLIED?('uploads/opt/'+base(i)+'-thumb.webp'):null,alt:r[4]||(r[1]+' - '+r[0])}; });
     const N=ITEMS.length;
     const gSpot=Math.max(0,Math.min(this.state.gSpot,N-1));
     const spot=ITEMS[gSpot];
     const spotThumbs=ITEMS.map(w=>({title:w.title,tint:w.tint,img:w.thumb,hasImg:!!w.img,video:w.video,ring:w.idx===gSpot?accent:'rgba(255,255,255,.16)',op:w.idx===gSpot?1:0.55,select:()=>this.setState({gSpot:w.idx})}));
-    const SCR={l:'29.4%',t:'10.5%',w:'62.7%',h:'49.4%'};
+    const SCR=SCRS[gSpot]||SCR_DEF;
     const onImgLoad=(e)=>{const el=e.target,src=el.getAttribute('src');if(!el.naturalWidth||!el.naturalHeight)return;const r=el.naturalHeight/el.naturalWidth;if(this.state.arMap[src]!==r)this.setState(s=>({arMap:Object.assign({},s.arMap,{[src]:r})}));};
     const spotAR=spot.img?this.state.arMap[spot.img]:null;
     [ITEMS[(gSpot+1)%N],ITEMS[(gSpot+N-1)%N]].forEach(w=>{if(w&&w.img&&!(window.__pre||(window.__pre={}))[w.img]){const im=new Image();im.sizes='(max-width: 900px) 100vw, 70vw';im.srcset=w.srcSet;im.src=w.img;window.__pre[w.img]=im;}});
     const spotImg = spot.videoSrc
       ? React.createElement('div',{style:{position:'absolute',inset:0}},[
           React.createElement('img',{key:'m',src:spot.img,srcSet:spot.srcSet,sizes:'(max-width: 900px) 100vw, 70vw',alt:spot.alt,decoding:'async',onLoad:onImgLoad,style:{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'contain',display:'block'}}),
-          React.createElement('video',{key:'v',src:encodeURI(spot.videoSrc),autoPlay:true,loop:true,muted:true,playsInline:true,ref:(el)=>{if(el){el.muted=true;const p=el.play();if(p&&p.catch)p.catch(()=>{});}},style:{position:'absolute',left:SCR.l,top:SCR.t,width:SCR.w,height:SCR.h,objectFit:'contain',display:'block',background:'transparent'}})
+          React.createElement('video',{key:'v'+gSpot,src:encodeURI(spot.videoSrc),title:spot.title+' - '+spot.client,'aria-label':spot.alt,preload:'metadata',autoPlay:true,loop:true,muted:true,playsInline:true,ref:(el)=>{if(el){el.muted=true;const p=el.play();if(p&&p.catch)p.catch(()=>{});}},style:{position:'absolute',left:SCR.l,top:SCR.t,width:SCR.w,height:SCR.h,objectFit:'contain',display:'block',background:'transparent'}})
         ])
       : (spot.img ? React.createElement('img',{src:spot.img,srcSet:spot.srcSet,sizes:'(max-width: 900px) 100vw, 70vw',alt:spot.alt,decoding:'async',onLoad:onImgLoad,style:{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'contain',display:'block'}}) : null);
     const folioObj={ spot:{tint:spot.tint,title:spot.title,client:spot.client,tag:spot.tag,video:spot.video,showPlay:spot.video&&!spot.videoSrc,img:spot.img,alt:spot.alt,counter:(gSpot+1)+' / '+N, pad:(spotAR?(spotAR*100).toFixed(3)+'%':'70.711%')}, spotImg:spotImg, spotHasImg:!!spot.img, spotThumbs:spotThumbs, prev:()=>this.setState(s=>({gSpot:(s.gSpot+N-1)%N})), next:()=>this.setState(s=>({gSpot:(s.gSpot+1)%N})) };
